@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package pose;
+
+// 하나의 3D 포인트 (좌표 + 색상)
+message Point {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+  int32 r = 4;
+  int32 g = 5;
+  int32 b = 6;
+}
+
+// 포인트 클라우드의 일부 조각
+message PointCloudChunk {
+  repeated Point points = 1;
+}
+
+// 지게차의 위치와 방향
+message PoseData {
+  // 위치 (Translation)
+  float tx = 1;
+  float ty = 2;
+  float tz = 3;
+  // 방향 (Orientation as Quaternion)
+  float qx = 4;
+  float qy = 5;
+  float qz = 6;
+  float qw = 7;
+}
+
+// C++ -> Python으로 전송될 통합 데이터
+message SLAMData {
+    PoseData pose = 1;
+    PointCloudChunk chunk = 2;
+}
+
+// 서비스(함수) 정의 수정
+service PoseStreamer {
+  rpc SendSLAMData(SLAMData) returns (Response) {}
+}
+
+message Response {
+  string status = 1;
+}
